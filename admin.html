@@ -226,217 +226,12 @@ tr:hover td{background:#f8fafc}
 <div class="toast" id="toast"></div>
 
 <script>
-const APPS_URL       = "https://script.google.com/macros/s/AKfycbwwDC2K8KXHxog4UwnsmsqGtLC0O8jbgLjE-WQOJYa6C3Se3bzw6jDuSIuQx-fjakbX/exec";
+const APPS_URL       = "https://script.google.com/macros/s/AKfycbzYZ9CyIkBTgYGiaXrGdWM3zPRJOj97pnAHN9PLt2UE-hz7rSXUNz4C_0Wf4m2lnghF/exec";
 const ADMIN_PASSWORD = "RaigadAdmin@2025";
 
 // ── SEED DATA ─────────────────────────────────────────────────────
-const SEED = {
-  raigad: {
-    employees: [
-      {code:13,name:"Khaladkar Akshay",role:"Engineer - Civil",group:"Technical & Maintenance",station:"Lower"},
-      {code:103,name:"Shingte Rajesh",role:"Chief Accountant",group:"Back Office & Support",station:"Lower"},
-      {code:104,name:"Sanas Vijay",role:"Store Keeper",group:"Back Office & Support",station:"Lower"},
-      {code:105,name:"Bhosale Santosh",role:"Driver",group:"Back Office & Support",station:"Lower"},
-      {code:106,name:"Aukirkar Balaram",role:"Site Cleaner / Sweeper",group:"Facility & Sanitation",station:"Lower"},
-      {code:107,name:"Aukirkar Baliram",role:"Cook",group:"Restaurant Operations",station:"Upper"},
-      {code:108,name:"Aukirkar Motiram",role:"Ticket Scanner",group:"Ropeway Operations",station:"Lower"},
-      {code:109,name:"Aukirkar Raju",role:"Waiter",group:"Restaurant Operations",station:"Lower"},
-      {code:110,name:"Aukirkar Ramchandra",role:"Ropeway Operator",group:"Ropeway Operations",station:"Upper"},
-      {code:111,name:"Aukirkar Sakharam",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:112,name:"Aukirkar Shushila",role:"Cook Helper",group:"Restaurant Operations",station:"Lower"},
-      {code:113,name:"Bendugade Mahesh",role:"Restaurant Supervisor",group:"Restaurant Operations",station:"Lower"},
-      {code:114,name:"Gangan Sandeep",role:"Ticket Vendor",group:"Ropeway Operations",station:"Lower"},
-      {code:115,name:"Gangan Santosh",role:"Ticket Vendor",group:"Ropeway Operations",station:"Lower"},
-      {code:116,name:"Shinde Suman",role:"Cook Helper",group:"Restaurant Operations",station:"Lower"},
-      {code:117,name:"Aukirkar Gangaram",role:"Ticket Vendor",group:"Ropeway Operations",station:"Lower"},
-      {code:118,name:"Aukirkar Jagan",role:"Ropeway Operator",group:"Ropeway Operations",station:"Upper"},
-      {code:119,name:"Aukirkar Mahadev",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:120,name:"Aukirkar Maloji",role:"Waiter",group:"Restaurant Operations",station:"Lower"},
-      {code:121,name:"Aukirkar Motiram",role:"Cook Helper",group:"Restaurant Operations",station:"Upper"},
-      {code:123,name:"Aukirkar Ram",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:124,name:"Aukirkar Dhaktu",role:"Night Watchman",group:"Facility & Sanitation",station:"Upper"},
-      {code:125,name:"Aukirkar Umesh",role:"Folio Line Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:126,name:"Aukirkar Vasant",role:"Souvenir Shop",group:"Retail & Visitor Experience",station:"Upper"},
-      {code:127,name:"Gaikwad Rajendra",role:"Ticket Vendor",group:"Ropeway Operations",station:"Upper"},
-      {code:128,name:"Gore Tukaram",role:"Ticket Scanner",group:"Ropeway Operations",station:"Upper"},
-      {code:129,name:"Ningdalli Manikappa",role:"Cook",group:"Restaurant Operations",station:"Lower"},
-      {code:130,name:"Shinde Baburao",role:"Restaurant Billing",group:"Restaurant Operations",station:"Upper"},
-      {code:131,name:"Aukirkar Deepak",role:"Restaurant Billing",group:"Restaurant Operations",station:"Upper"},
-      {code:132,name:"Paswan Dilip",role:"Supervisor Mechanical",group:"Technical & Maintenance",station:"Upper"},
-      {code:133,name:"Railkar Suryakant",role:"Night Watchman",group:"Facility & Sanitation",station:"Lower"},
-      {code:135,name:"Kachare Balaram",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:136,name:"Salunkhe Pratik",role:"In-Charge (Upper Station)",group:"Management & Supervision",station:"Upper"},
-      {code:137,name:"Aukirkar Santosh",role:"Folio Line Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:138,name:"Mahadik Anil",role:"Jr. Accountant",group:"Back Office & Support",station:"Lower"},
-      {code:139,name:"Sadhu Saran",role:"Welder",group:"Technical & Maintenance",station:"Lower"},
-      {code:140,name:"Raju Prasad",role:"Welder",group:"Technical & Maintenance",station:"Lower"},
-      {code:141,name:"Dighe Sanket",role:"In-Charge (Upper Station)",group:"Management & Supervision",station:"Upper"},
-      {code:142,name:"Bhosale Rohit",role:"Restaurant Front Desk",group:"Restaurant Operations",station:"Upper"},
-      {code:143,name:"Kadam Roshan",role:"Electrician",group:"Technical & Maintenance",station:"Upper"},
-      {code:144,name:"Lamje Ankush",role:"Jr. Accountant",group:"Back Office & Support",station:"Lower"},
-      {code:407,name:"Khopkar Vijay",role:"Ticket Scanner",group:"Ropeway Operations",station:"Lower"},
-      {code:410,name:"Gore Akshay",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:411,name:"Aukirkar Dattaram",role:"Site Cleaner / Sweeper",group:"Facility & Sanitation",station:"Upper"},
-      {code:413,name:"Aukirkar Parvatibai",role:"Cook Helper",group:"Restaurant Operations",station:"Lower"},
-      {code:414,name:"Kokare Dipak",role:"Site Cleaner / Sweeper",group:"Facility & Sanitation",station:"Upper"},
-      {code:415,name:"Gore Pratik",role:"Cabin Boy",group:"Ropeway Operations",station:"Upper"},
-      {code:503,name:"Shedge Rakesh",role:"Electrician",group:"Technical & Maintenance",station:"Upper"},
-      {code:505,name:"Shelar Dinesh",role:"Museum",group:"Retail & Visitor Experience",station:"Lower"},
-      {code:507,name:"Mandavkar Yogesh",role:"Waiter",group:"Restaurant Operations",station:"Lower"},
-      {code:509,name:"Hogade Gangaram",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:510,name:"Hirve Ganesh",role:"Sub-Cook",group:"Restaurant Operations",station:"Lower"},
-      {code:511,name:"Jadhav Sushil",role:"Restaurant Front Desk",group:"Restaurant Operations",station:"Lower"},
-      {code:512,name:"Gaikwad Devendra",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:513,name:"Gaikwad Rutik",role:"Ticket Scanner",group:"Ropeway Operations",station:"Lower"},
-      {code:514,name:"Aukirkar Sitaram",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:515,name:"Dhebe Suresh",role:"Site Cleaner / Sweeper",group:"Facility & Sanitation",station:"Lower"},
-      {code:516,name:"Pasawan Indrajit",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:517,name:"Pasawan Krushna",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:518,name:"Aukirkar Balkrushna",role:"Restaurant Front Desk",group:"Restaurant Operations",station:"Upper"},
-      {code:519,name:"Aukirkar Satish",role:"Waiter",group:"Restaurant Operations",station:"Lower"},
-      {code:520,name:"Shinde Raju",role:"Cook",group:"Restaurant Operations",station:"Upper"},
-      {code:521,name:"Aniket Aukirkar",role:"Room Attendant",group:"Accommodation",station:"Upper"},
-      {code:522,name:"Kadam Anand",role:"Sub-Cook",group:"Restaurant Operations",station:"Upper"},
-      {code:523,name:"Pasawan Dilip Kumar",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:524,name:"Aukirkar Rushikesh",role:"Hirkani Stall",group:"Retail & Visitor Experience",station:"Lower"},
-      {code:606,name:"Shinde Tanaji",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:607,name:"Shinde Rajendra",role:"Cabin Boy",group:"Ropeway Operations",station:"Lower"},
-      {code:611,name:"Khabre Sarika",role:"Cook Helper",group:"Restaurant Operations",station:"Lower"},
-      {code:614,name:"Chipade Pralhad",role:"Electrician",group:"Technical & Maintenance",station:"Upper"},
-      {code:615,name:"Kadu Vasant",role:"Electrician",group:"Technical & Maintenance",station:"Upper"},
-      {code:616,name:"Sangurde Kajal",role:"Bio Toilet Cleaner",group:"Facility & Sanitation",station:"Lower"},
-      {code:617,name:"Gore Vanita",role:"Cook",group:"Restaurant Operations",station:"Upper"},
-      {code:618,name:"Sakpal Riya",role:"Bio Toilet Cleaner",group:"Facility & Sanitation",station:"Lower"},
-    ],
-    supervisors: {
-      "Khatu Rajendra":    {pwd:"Raigad@KR",title:"In-Charge",                  team:[13,103,105,136,141,614]},
-      "Phondke Uday":      {pwd:"Raigad@PU",title:"Joint In-Charge",            team:[106,113,124,133,137]},
-      "Salunkhe Pratik":   {pwd:"Raigad@SP",title:"In-Charge (Upper Station)",  team:[110,118,143,503,509,521,524,615]},
-      "Bendugade Mahesh":  {pwd:"Raigad@BM",title:"Restaurant Supervisor",      team:[107,109,112,116,120,121,129,130,131,413,507,510,522,611,617]},
-      "Chipade Pralhad":   {pwd:"Raigad@CP",title:"Electrician",                team:[411,515,516,517,520]},
-      "Dighe Sanket":      {pwd:"Raigad@DS",title:"In-Charge (TB)",             team:[616,618]},
-      "Khaladkar Akshay":  {pwd:"Raigad@KA",title:"Jr. Engineer",               team:[142,410,415]},
-      "Sanas Vijay":       {pwd:"Raigad@SV",title:"Store Keeper",               team:[505,514,518,606]},
-      "Shingate Rajesh":   {pwd:"Raigad@SR",title:"Chief Accountant",           team:[108,114,115,117,126,127,128,138,144,407,511,513,519]},
-      "Umaratkar Santosh": {pwd:"Raigad@US",title:"Foreman Mechanical",         team:[104,111,119,123,125,132,135,139,140,414,512,523,607]},
-    },
-    roles: {
-      "Ropeway Operator":["Pre-Shift Safety Checks","Signal Discipline","Emergency Response Handling","System Knowledge & Control Understanding","Problem Solving Ability & Willingness","Operational Log Accuracy","Communication with Stations","Composure During Peak Hours","Attendance & Punctuality"],
-      "Cabin Boy":["Boarding Safety Control","Passenger Assistance","Signal to Operator","Station Discipline","Behaviour with Visitors","Rush Hour Contribution","Trolley Cleanliness & Upkeep","Attendance & Punctuality"],
-      "Folio Line Boy":["Queue Management","Visitor Communication","Guidance for Folio Writing","Behaviour Under Pressure","Attendance & Punctuality"],
-      "Ticket Vendor":["Ticket & Cash Accuracy","Speed at Counter","Visitor Interaction","Fraud Prevention & Vigilance","Discrepancy Reporting","Attendance & Punctuality"],
-      "Ticket Scanner":["Scanning Consistency","Invalid Ticket Handling","Throughput Speed","Coordination with Queue","Visitor Communication on Waiting Time","Attendance & Punctuality"],
-      "Foreman Mechanical":["System Knowledge & Operational Understanding","Continuous Improvement in Maintenance & Efficiency","Innovation & Practical Problem Solving","Scheduled Maintenance Execution","Team Supervision & Teamwork","Issue Detection & Reporting","Maintenance Log Quality","Compliance & SOP Adherence","Attendance & Punctuality"],
-      "Supervisor Mechanical":["Task Completion Quality","Team Leadership & Direction","Safety Protocol Adherence","Issue Escalation","Preventive Maintenance","Tool & Equipment Care","Attendance & Punctuality"],
-      "Electrician":["System Knowledge & Electrical Understanding","Electrical Maintenance Execution","Fault Response Time","Continuous Improvement & Recurring Issue Prevention","Safety Compliance","Documentation","Emergency Handling","Attendance & Punctuality"],
-      "Engineer - Civil":["Inspection Regularity","Issue Reporting & Follow-up","Budgeting & Estimation of Civil Work","Coordination with Teams","Documentation Quality","Post-Event Inspection (Weather / Incident)","Attendance & Punctuality"],
-      "In-Charge (Lower Station)":["Operational Flow Management","Team Management","Continuous Improvement in Visitor Flow Management","Visitor Complaint Handling","Peak Hour Readiness","Incident & Safety Management","Communication with Management","Inter-Department Coordination","Attendance, Availability & Operational Control"],
-      "Joint In-Charge":["Operational Support","Deputising Ability","Team Coordination","Problem Solving","Attendance & Punctuality"],
-      "In-Charge (Upper Station)":["Upper Station Flow","Multi-Department Coordination","Continuous Improvement in Visitor Flow Management","Visitor Experience Oversight","Facility Readiness","Communication with Lower Station","Attendance & Punctuality"],
-      "In-Charge":["Operational Flow Management","Team Management","Continuous Improvement in Visitor Flow Management","Visitor Complaint Handling","Peak Hour Readiness","Incident & Safety Management","Communication with Management","Inter-Department Coordination","Attendance, Availability & Operational Control"],
-      "Restaurant Supervisor":["Service Flow Management","Kitchen-Floor Coordination","Billing Supervision & Accuracy Control","Hygiene & Cleanliness","Order Accuracy & Service Control","Issue Escalation & Resolution Control","Inventory & Wastage Oversight","Visitor Complaint Handling","Staff Meal Monitoring, Verification & Control","Staff Meal Inventory & Wastage Control","Staff Attendance Management","Attendance & Punctuality"],
-      "Cook":["Food Quality & Consistency","Speed of Preparation","Kitchen Hygiene","Food Wastage Control & Material Handling","Ingredient Management","Personal Hygiene & Grooming Standards","Attendance & Punctuality"],
-      "Sub-Cook":["Preparation Quality","Support During Service","Kitchen Hygiene","Learning & Improvement","Attendance & Punctuality"],
-      "Cook Helper":["Cleaning & Washing","Preparation Support","Material Handling & Care","Speed & Responsiveness","Attendance & Punctuality"],
-      "Waiter":["Order Accuracy","Speed of Service","Visitor Interaction","Table Cleanliness","Attendance & Punctuality"],
-      "Restaurant Billing":["Billing Accuracy","Speed at Billing Counter","Payment Handling, Recording & Reconciliation","Visitor Interaction","Attendance & Punctuality"],
-      "Restaurant Front Desk":["Visitor Welcome","Seating Management","Wait Time Communication","Coordination with Floor Staff","Attendance & Punctuality"],
-      "Souvenir Shop":["Sales & Cash Accuracy","Visitor & Sales Engagement & Upselling","Shop Presentation","Inventory Control & Stock Accuracy","Attendance & Punctuality"],
-      "Museum":["Visitor Guidance","Exhibit Maintenance","Visitor Management","Attendance & Punctuality"],
-      "Hirkani Stall":["Food & Cash Accuracy","Stall Cleanliness","Visitor Interaction","Attendance & Punctuality"],
-      "Room Attendant":["Room Cleanliness & Readiness","Amenity Management","Linen & Upkeep","Guest Interaction","Attendance & Punctuality"],
-      "Chief Accountant":["Financial Record Accuracy","Payroll & Payment Timeliness","Reporting to Management","Compliance & Audit Readiness","Financial Control & Risk Oversight","Internal Control & Improvements","Cross-Department Coordination","Handling Complex Accounting Issues","Team Supervision & Capability Development","Attendance & Punctuality"],
-      "Jr. Accountant":["Data Entry Accuracy","Reconciliation Timeliness","Responsiveness to Requests","Data Reliability & Validation","Attendance & Punctuality"],
-      "Store Keeper":["Stock Accuracy","Issue & Receipt Management","Reorder Alertness","Store Organisation, Control & Inventory Safety","Department Support Responsiveness","Attendance & Punctuality"],
-      "Driver":["Safe Driving","Vehicle Maintenance","Punctuality & Reliability","Conduct & Professionalism","Attendance & Punctuality"],
-      "Night Watchman":["Patrol Regularity","Incident Reporting","Entry Point Monitoring","Alertness & Reliability","Attendance & Punctuality"],
-      "Site Cleaner / Sweeper":["Cleaning Coverage","Cleaning During Peak Hours","Waste Management","Attendance & Punctuality"],
-      "Bio Toilet Cleaner":["Toilet Cleanliness","Restocking of Supplies","Cleaning Frequency","Maintenance Reporting","Attendance & Punctuality"],
-      "Welder":["Weld Quality & Workmanship","Job Completion Timeliness","Safety Practices (PPE, Fire & Equipment Handling)","Material & Equipment Usage","Structural Repair Judgment","Issue Reporting","Attendance & Punctuality"],
-    },
-    empCriteria: {},
-    ratingScale: [
-      {score:1,label:"Poor",       description:"Consistently fails to meet basic requirements.",bg:"#FCE4D6",fg:"#C00000"},
-      {score:2,label:"Needs Impr.",description:"Partially meets expectations. Key gaps remain.",bg:"#FEF0E0",fg:"#B8560A"},
-      {score:3,label:"Good",       description:"Meets expectations consistently.",              bg:"#FFF2CC",fg:"#7F6000"},
-      {score:4,label:"Very Good",  description:"Regularly exceeds expectations.",               bg:"#E2EFDA",fg:"#375623"},
-      {score:5,label:"Excellent",  description:"Outstanding. Sets the standard.",               bg:"#DEEAF1",fg:"#1F4E79"},
-    ],
-  },
-  mripl: {
-    employees: [
-      {code:18,name:"Jawale Ravindra",role:"Chief Operating Officer",group:"Leadership",station:"HO"},
-      {code:7,name:"Bhalerao Narendra",role:"General Manager",group:"Leadership",station:"HO"},
-      {code:2,name:"Chinchanikar Bhalchandra",role:"Manager — Operations",group:"Operations",station:"HO"},
-      {code:11,name:"Ubale Nilesh",role:"Manager — Technical",group:"Technical",station:"HO"},
-      {code:6,name:"Bhosale Raghavendra",role:"Quality Controller",group:"Technical",station:"HO"},
-      {code:27,name:"Borse Yogesh",role:"Jr. Engineer",group:"Technical",station:"HO"},
-      {code:13,name:"Khaladkar Akshay",role:"Jr. Engineer — Civil",group:"Technical",station:"Raigad"},
-      {code:20,name:"Bhagwat Surashree",role:"HOD — Accounts",group:"Accounts",station:"HO"},
-      {code:19,name:"Mulye Deepti",role:"Jr. Accountant",group:"Accounts",station:"HO"},
-      {code:14,name:"Pataki Sucheta",role:"Jr. Accountant",group:"Accounts",station:"HO"},
-      {code:23,name:"Biradar Vishal",role:"Jr. Accountant",group:"Accounts",station:"HO"},
-      {code:25,name:"Dnyaneshwar Khaladkar",role:"Jr. Accountant (HO)",group:"Accounts",station:"HO"},
-      {code:12,name:"Malwadkar Satish",role:"HR & Admin Manager",group:"HR & Admin",station:"HO"},
-      {code:10,name:"Kulkarni Radhika",role:"Admin Assistant",group:"HR & Admin",station:"HO"},
-      {code:17,name:"Udas Swapna",role:"Receptionist",group:"HR & Admin",station:"HO"},
-      {code:5,name:"Jagtap Ganesh",role:"Graphic Designer",group:"Design & IT",station:"HO"},
-      {code:26,name:"Joshi Sayali",role:"Jr. Programmer",group:"Design & IT",station:"HO"},
-      {code:3,name:"Rupali",role:"Legal Consultant",group:"Legal",station:"HO"},
-      {code:4,name:"Admane Pravin",role:"Driver",group:"Support",station:"HO"},
-      {code:21,name:"Haldankar Hemant",role:"Driver",group:"Support",station:"HO"},
-      {code:22,name:"Jadhav Adesh",role:"Driver",group:"Support",station:"HO"},
-      {code:9,name:"Joshi Rajendra",role:"Peon / Office Boy",group:"Support",station:"HO"},
-      {code:24,name:"Chitre Kishor",role:"Peon / Office Boy",group:"Support",station:"HO"},
-      {code:101,name:"Khatu Rajendra",role:"In-Charge",group:"Management",station:"Raigad"},
-      {code:134,name:"Phondke Uday",role:"Joint In-Charge",group:"Management",station:"Raigad"},
-    ],
-    supervisors: {
-      "Jawale Ravindra":          {pwd:"MRIPL@JR",  title:"Chief Operating Officer", team:[2,11,12,3,101,134]},
-      "Bhalerao Narendra":        {pwd:"MRIPL@BN",  title:"General Manager",         team:[17,5]},
-      "Chinchanikar Bhalchandra": {pwd:"MRIPL@CB",  title:"Manager — Operations",    team:[6]},
-      "Ubale Nilesh":             {pwd:"MRIPL@UN",  title:"Manager — Technical",     team:[27,26]},
-      "Bhagwat Surashree":        {pwd:"MRIPL@BS",  title:"HOD — Accounts",          team:[19,14,23,25]},
-      "Bhosale Raghavendra":      {pwd:"MRIPL@BR",  title:"Quality Controller",      team:[4,21,22]},
-      "Malwadkar Satish":         {pwd:"MRIPL@MS",  title:"HR & Admin Manager",      team:[10,9,24]},
-      "Jog Revati":               {pwd:"MRIPL@JRV", title:"Director",                team:[20]},
-      "Chandavarkar Devdutta":    {pwd:"MRIPL@CD",  title:"Reviewing Authority",     team:[7]},
-    },
-    roles: {
-      "Chief Operating Officer":["Operational Management","Maintenance Planning","Decision Making & Crisis Handling","Equipment & Tools Management","Safety & Regulatory Compliance","Team Management & Discipline","Emergency Preparedness","Process Improvement & Adaptability","Operational Coordination & Infrastructure Oversight","Vendor, Stakeholder & External Coordination"],
-      "General Manager":["Electrical Systems Management","Government Liaison & Coordination","MSAR Act & Permission Compliance","Payment Recovery & Vendor Coordination","Safety & Electrical Audit Compliance","Breakdown Response & Troubleshooting","Process Improvement & System Upgradation","Regulatory Compliance","Tender Identification & Submission Compliance","Ropeway Safety Systems & Emergency Readiness"],
-      "Manager — Operations":["Operations Management","Purchase & Vendor Development","Vehicle & Asset Management","Cost Efficiency & Budget Control","Supplier Relationship Management","Documentation & Insurance Compliance","Planning & Coordination","Emergency & Breakdown Support","Process Improvement & System Development","Ropeway Safety Audit & Lift Inspector Compliance"],
-      "Manager — Technical":["Product Development","Site Installation & Execution","Maintenance Planning & Technical Support","Vendor Development & Technical Coordination","Drawings & Documentation","Manufacturing Coordination","Safety & Technical Compliance","Breakdown Analysis & Troubleshooting","Resource & Manpower Planning","Innovation & System Improvement"],
-      "Quality Controller":["Quality Inspection","Documentation & Inspection Records","Preventive Safety Monitoring","Tyre Life Monitoring","Component Reliability Monitoring","Rescue Drill Coordination & Emergency Preparedness","Vendor Development","Inspection & Maintenance Coordination","Rescue Equipment & Safety Readiness Monitoring","Ropeway Component Inspection Coordination"],
-      "Jr. Engineer":["2D to 3D Drawing Conversion","Technical Drawing & Design Support","Support to Manager — Technical","Technical Learning & Skill Development","Drawing Accuracy & Documentation","Software & Design Tool Usage","Component Design Coordination","Task Responsibility & Timely Execution","Adaptability & Continuous Learning","Team Coordination & Technical Support"],
-      "Jr. Engineer — Civil":["Civil Works Execution & Site Development","Site Survey, Planning & Estimation","Procurement & Material Management","Vendor, Contractor & Labour Coordination","Project Monitoring, Quality & Safety Control","Billing, Labour Payment & Documentation","Progress Reporting & HO Coordination","Ropeway Operations Support & Passenger Coordination","Maintenance Inspection & Civil Safety Monitoring","Site Management, Emergency Handling & Problem Solving"],
-      "HOD — Accounts":["Accounts Finalisation & Financial Oversight","Statutory Compliance Management","Accounts Verification & Reconciliation","GST Compliance & Reporting","MIS & Financial Analysis","Audit Coordination & Documentation","Process Improvement & Internal Controls","Department Coordination & Responsibility Management","Financial Documentation & Compliance Record Management","Team Development & Coordination"],
-      "Jr. Accountant":["GST & TDS Returns","Bank Reconciliation","Audit & Taxation Support","Accounts Data Entry, Software Operations & Record Maintenance","Statutory Compliance","Invoice & Supporting Document Verification","Coordination & Administrative Support","Team Support & Responsiveness","Learning, Adaptability & Continuous Improvement","Initiative & Ownership"],
-      "Jr. Accountant (HO)":["Cash Handling","HO Billing & Bank Entries","Salary Sheet","Stock Verification","Record Keeping","Work Accuracy & Compliance Discipline","Coordination & Reporting Support","Document Verification & Filing Support","Learning, Adaptability & Continuous Improvement","Initiative & Ownership"],
-      "HR & Admin Manager":["Site HR Coordination","Operational Manpower Coordination","Attendance & Shift Coordination","Training & SOP Awareness","Site Visit Planning & Administrative Support","Emergency & Operational Support Coordination","HR Documentation & Record Management","Employee Grievance & Support Coordination","Procurement & Vendor Coordination","IOC Drafting & Compliance Monitoring"],
-      "Admin Assistant":["Salary Preparation & Disbursement","Statutory Compliance","Onboarding & Exits","Leave & Encashment Management","Procurement & Supply Coordination","Site Coordination & Administrative Support","Employee Documentation & Record Management","Supplier Coordination & Payment Follow-Up","Stock & Consumption Monitoring","Employee Grievance & HR Support Coordination"],
-      "Receptionist":["Front Office & Visitor Management","Customer Communication & Query Handling","Inward Correspondence Management","Bookings & Reservation Coordination","Online Customer Support","Coordination & Administrative Support","Document & Record Management","Professionalism & Service Responsiveness","Willingness, Adaptability & Service Support","Initiative & System Improvement Suggestions"],
-      "Graphic Designer":["Design Output","Website Maintenance","IT & Hardware","Email & Communication","Ticketing & Printing","Network & Connectivity Support","Software & System Support","Adaptability to New Technologies & System Improvements","Creative Initiative & Idea Development","Self-Motivation & Proactive Support"],
-      "Jr. Programmer":["Programming & Development","System Support","Bug Fixing & Troubleshooting","Software Testing & Debugging","Documentation & Record Maintenance","Task Coordination & Team Support","System Maintenance & Update Support","Learning & Development","Adaptability & Technology Learning","Responsibility & Timely Delivery"],
-      "Legal Consultant":["Litigation Management & Court Coordination","Agreement Drafting & Legal Documentation","Trust Compliance & Legal Filings","Legal Research & Opinion Support","Regulatory & Registration Compliance","Case Documentation & Record Management","Coordination & Stakeholder Communication","Compliance Monitoring & Follow-Up","Professional Responsibility & Timely Execution","Adaptability, Modern Tools & Work Responsiveness"],
-      "Driver":["Driving & Transport","Punctuality & Timely Reporting","Operational Support & Reliability","Vehicle Maintenance & Cleanliness","Vehicle Documentation & Compliance","Safety & Traffic Compliance","Trip Log & Record Maintenance","Emergency & Operational Travel Support","Coordination & Communication","Professional Conduct & Responsibility"],
-      "Peon / Office Boy":["Office Support & Assistance","Document & File Movement","Cleanliness & Workplace Upkeep","Tea, Water & Hospitality Support","Courier, Dispatch & External Errands","Material Handling & Office Supplies Support","Attendance, Discipline & Punctuality","Premises Safety, Security & Access Management","Reliability & Responsibility Handling","Willingness & Supportive Attitude"],
-      "In-Charge":["Operational Flow Management","Team Management","Continuous Improvement in Visitor Flow Management","Visitor Complaint Handling","Peak Hour Readiness","Incident & Safety Management","Communication with Management","Inter-Department Coordination","Attendance, Availability & Operational Control"],
-      "Joint In-Charge":["Operational Support","Deputising Ability","Team Coordination","Problem Solving","Attendance & Punctuality"],
-    },
-    empCriteria: {
-      14: ["Banking Operations","Tally Reconciliation","Payables Management","Budget Preparation & Financial Coordination","Investment Compliance & Documentation","Work Accuracy & Attention to Detail","Payment Documentation & Record Management","Cash Flow & Fund Coordination","Learning, Adaptability & Continuous Improvement","Initiative & Ownership"],
-      23: ["Bank Entries & Accounting Data Management","Bank & Inter-Company Reconciliation","Purchase Order & Purchase Entry Management","TDS Return Support & Compliance Coordination","Trust Accounts & Procurement Coordination","Capital Gain Entry Support & Learning Initiative","Accounting Accuracy & Record Maintenance","Coordination & Team Support","Learning, Adaptability & Continuous Improvement","Initiative & Ownership"],
-    },
-    ratingScale: [
-      {score:1,label:"Poor",       description:"Consistently fails to meet basic requirements.",bg:"#FCE4D6",fg:"#C00000"},
-      {score:2,label:"Needs Impr.",description:"Partially meets expectations. Key gaps remain.",bg:"#FEF0E0",fg:"#B8560A"},
-      {score:3,label:"Good",       description:"Meets expectations consistently.",              bg:"#FFF2CC",fg:"#7F6000"},
-      {score:4,label:"Very Good",  description:"Regularly exceeds expectations.",               bg:"#E2EFDA",fg:"#375623"},
-      {score:5,label:"Excellent",  description:"Outstanding. Sets the standard.",               bg:"#DEEAF1",fg:"#1F4E79"},
-    ],
-  }
-};
+const SEED = {raigad:{employees:[],supervisors:{},roles:{},empCriteria:{},ratingScale:[]},mripl:{employees:[],supervisors:{},roles:{},empCriteria:{},ratingScale:[]}};
+const LOADED = {raigad:false, mripl:false};
 
 // ── STATE ─────────────────────────────────────────────────────────
 let sys = 'raigad';
@@ -469,21 +264,21 @@ function adminLogout() {
 // ── LOAD ──────────────────────────────────────────────────────────
 function loadAll() {
   ['raigad','mripl'].forEach(s => {
+    const fail = msg => {
+      if (s === sys) document.getElementById('tab-content').innerHTML =
+        '<div style="padding:24px;color:#C00000;font-size:14px"><b>' + msg + '</b><br>Saving is disabled so nothing is overwritten. Refresh the page to retry.</div>';
+    };
     fetch(APPS_URL + '?action=getConfig&client=' + s)
       .then(r => r.json())
       .then(data => {
         if (data && data.employees && data.employees.length > 0) {
-          D[s] = data;
+          D[s] = data; LOADED[s] = true;
+          if (s === sys) renderAll();
         } else {
-          D[s] = JSON.parse(JSON.stringify(SEED[s]));
-          saveSystem(s, false);
+          fail('No configuration found in the sheet for ' + s + '. Ask Claude to import the current employee data.');
         }
-        if (s === sys) renderAll();
       })
-      .catch(() => {
-        D[s] = JSON.parse(JSON.stringify(SEED[s]));
-        if (s === sys) renderAll();
-      });
+      .catch(() => fail('Could not load configuration from the Google Sheet.'));
   });
 }
 
@@ -883,6 +678,7 @@ function removeCrit(listId, prefix, idx) {
 
 // ── SAVE ──────────────────────────────────────────────────────────
 function saveSystem(s, toast=true) {
+  if (!LOADED[s]) { alert('Configuration not loaded - save blocked.'); return; }
   const d = D[s];
   const payload = {
     action:      'saveConfig',
