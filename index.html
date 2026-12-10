@@ -183,6 +183,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;min-height:100vh
       <div class="emp-list" id="emp-list"></div>
       <div class="nav-row">
         <div></div>
+        <button class="btn" onclick="openObs()" style="background:#EBF4FB;color:#1F4E79;border-color:#2E75B6">&#128221; Observation Log</button>
         <button class="btn btn-primary" id="start-btn" onclick="goToForm()" disabled>Start Review &rarr;</button>
       </div>
     </div>
@@ -259,6 +260,34 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;min-height:100vh
 </div>
 
 <!-- DONE -->
+<div class="screen" id="screen-obs">
+  <div class="card">
+    <div class="card-header"><h2>Monthly Observation Log</h2><p id="obs-sub"></p></div>
+    <div class="card-body">
+      <div style="background:#EBF4FB;border-radius:8px;padding:10px 12px;font-size:12px;color:#1F4E79;margin-bottom:14px;line-height:1.5">
+        <b>How to fill:</b> one entry per observation. Pick the employee, enter the date and write exactly what you saw. If nothing notable happened for an employee this month, add one entry with type <b>NA &ndash; Nothing to report</b>.<br>
+        <i>Example: 14-Nov | Shedge Rakesh | Concern | Started first run before the brake test was completed; stopped and corrected when reminded. | Counselled on the spot.</i>
+      </div>
+      <div class="two-col">
+        <div class="field"><label>Month</label><input type="month" id="obs-month"></div>
+        <div class="field"><label>Date of observation *</label><input type="date" id="obs-date"></div>
+      </div>
+      <div class="field"><label>Employee *</label><select id="obs-emp" onchange="obsEmpChange()"></select></div>
+      <div class="two-col">
+        <div class="field"><label>Emp Code</label><input id="obs-code" readonly></div>
+        <div class="field"><label>Role</label><input id="obs-role" readonly></div>
+      </div>
+      <div class="field"><label>Observation Type *</label>
+        <select id="obs-type"><option value="">-- Select --</option><option>Positive</option><option>Concern</option><option>Incident</option><option>NA – Nothing to report</option></select></div>
+      <div class="field"><label>What happened (facts &ndash; what, where, how often)</label><textarea id="obs-what" rows="4" style="width:100%;padding:9px 12px;border:1.5px solid #e0e0e0;border-radius:7px;font-size:13px;font-family:inherit"></textarea></div>
+      <div class="field"><label>Action taken / Remarks</label><textarea id="obs-action" rows="2" style="width:100%;padding:9px 12px;border:1.5px solid #e0e0e0;border-radius:7px;font-size:13px;font-family:inherit"></textarea></div>
+      <div class="field"><label>Observed by</label><input id="obs-by" readonly></div>
+      <div class="nav-row"><button class="btn" onclick="showScreen('screen-employees')">&larr; Back</button><button class="btn btn-primary" id="obs-save" onclick="saveObs()">Save Observation</button></div>
+      <div id="obs-recent" style="margin-top:18px"></div>
+    </div>
+  </div>
+</div>
+
 <div class="screen" id="screen-done">
   <div class="card">
     <div class="card-body done-state">
@@ -277,7 +306,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;min-height:100vh
 <div class="toast" id="toast"></div>
 
 <script>
-const APPS_URL = "https://script.google.com/macros/s/AKfycbwwDC2K8KXHxog4UwnsmsqGtLC0O8jbgLjE-WQOJYa6C3Se3bzw6jDuSIuQx-fjakbX/exec";
+const APPS_URL = "https://script.google.com/macros/s/AKfycbzYZ9CyIkBTgYGiaXrGdWM3zPRJOj97pnAHN9PLt2UE-hz7rSXUNz4C_0Wf4m2lnghF/exec";
 
 // ── STATE ─────────────────────────────────────────────────────────
 let currentSite = null;   // 'raigad' | 'mripl'
@@ -666,7 +695,7 @@ function submitReview() {
   };
   [1,2,3].forEach(i => document.getElementById('step-' + i).style.display = 'none');
   document.getElementById('step-submitting').style.display = 'block';
-  sendData(payload);
+  checkDupThenSend(payload);
 }
 
 function sendData(payload) {
@@ -715,6 +744,74 @@ function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── OBSERVATION LOG ──
+let obsSession=[];
+function openObs(){
+  const team=(CONFIG.supervisors[currentSup]||{}).team||[];
+  const emps=(CONFIG.employees||[]).filter(e=>team.includes(e.code));
+  document.getElementById('obs-emp').innerHTML='<option value="">-- Select employee --</option>'+emps.map(e=>'<option value="'+e.code+'">'+e.name+'</option>').join('');
+  const now=new Date();
+  document.getElementById('obs-month').value=now.toISOString().slice(0,7);
+  document.getElementById('obs-date').value=now.toISOString().slice(0,10);
+  document.getElementById('obs-by').value=currentSup;
+  document.getElementById('obs-sub').textContent=currentSup+' \u2014 '+((CONFIG.supervisors[currentSup]||{}).title||'');
+  ['obs-code','obs-role','obs-what','obs-action'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('obs-type').value='';
+  renderObsRecent();
+  showScreen('screen-obs');
+}
+function obsEmpChange(){
+  const e=(CONFIG.employees||[]).find(x=>String(x.code)===document.getElementById('obs-emp').value);
+  document.getElementById('obs-code').value=e?e.code:'';
+  document.getElementById('obs-role').value=e?e.role:'';
+}
+function renderObsRecent(){
+  const el=document.getElementById('obs-recent');
+  if(!obsSession.length){el.innerHTML='';return;}
+  el.innerHTML='<div style="font-size:12px;font-weight:600;color:#555;margin-bottom:6px">Saved this session ('+obsSession.length+')</div>'+obsSession.map(o=>'<div style="font-size:12px;border:1px solid #e8edf2;border-radius:8px;padding:8px 10px;margin-bottom:6px"><b>'+o.employeeName+'</b> &middot; '+o.type+' &middot; '+o.date+'<br><span style="color:#666">'+(o.what||'')+'</span></div>').join('');
+}
+function saveObs(){
+  const code=document.getElementById('obs-emp').value;
+  const date=document.getElementById('obs-date').value;
+  const type=document.getElementById('obs-type').value;
+  const what=document.getElementById('obs-what').value.trim();
+  if(!code){showToast('Please select an employee.');return;}
+  if(!date){showToast('Please enter the date.');return;}
+  if(!type){showToast('Please select the observation type.');return;}
+  if(type.indexOf('NA')!==0&&!what){showToast('Please describe what happened.');return;}
+  const e=(CONFIG.employees||[]).find(x=>String(x.code)===code);
+  const payload={action:'writeObservation',client:currentSite,month:document.getElementById('obs-month').value,date:date,
+    employeeName:e.name,empCode:e.code,role:e.role,type:type,what:what,
+    actionTaken:document.getElementById('obs-action').value.trim(),observedBy:currentSup,submittedAt:new Date().toISOString()};
+  const btn=document.getElementById('obs-save');btn.disabled=true;btn.textContent='Saving...';
+  fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)})
+   .then(()=>{
+     obsSession.unshift(payload);renderObsRecent();
+     document.getElementById('obs-what').value='';document.getElementById('obs-action').value='';document.getElementById('obs-type').value='';
+     showToast('Observation saved for '+e.name);
+   })
+   .catch(()=>showToast('Could not save. Check connection and retry.'))
+   .finally(()=>{btn.disabled=false;btn.textContent='Save Observation';});
+}
+
+// ── DUPLICATE CHECK (JSONP) ──
+function checkDupThenSend(payload){
+  let done=false;
+  const go=(exists)=>{
+    if(done)return;done=true;
+    if(exists&&!confirm('You have already submitted a review for '+payload.empName+' for '+payload.quarterLabel+' '+payload.year+'. Submit again?')){
+      document.getElementById('step-submitting').style.display='none';goStep(3);return;
+    }
+    sendData(payload);
+  };
+  window._dupCb=function(r){go(!!(r&&r.exists));};
+  const sc=document.createElement('script');
+  sc.src=APPS_URL+'?action=checkDuplicate&client='+encodeURIComponent(payload.client)+'&supervisor='+encodeURIComponent(payload.supervisor)+'&empCode='+encodeURIComponent(payload.empCode)+'&quarter='+encodeURIComponent(payload.quarter)+'&year='+encodeURIComponent(payload.year)+'&callback=_dupCb';
+  sc.onerror=()=>go(false);
+  document.head.appendChild(sc);
+  setTimeout(()=>go(false),6000);
 }
 </script>
 </body>
