@@ -299,6 +299,7 @@ const TABS = [
   {id:'roles',     label:'Roles & Criteria'},
   {id:'empcrit',   label:'Custom Criteria'},
   {id:'scale',     label:'Rating Scale'},
+  {id:'reviews',   label:'Reviews (reopen / import)'},
 ];
 
 function renderAll() {
@@ -308,10 +309,81 @@ function renderAll() {
     '" onclick="switchTab(\'' + t.id + '\')">' + t.label + '</div>'
   ).join('');
   ({employees:renderEmployees, supervisors:renderSupervisors, roles:renderRoles,
-    empcrit:renderEmpCrit, scale:renderScale})[activeTab]();
+    empcrit:renderEmpCrit, scale:renderScale, reviews:renderReviews})[activeTab]();
 }
 
-function switchTab(tab) { activeTab = tab; renderAll(); }
+function switchTab(tab) { if (tab === 'reviews') { REV.rows = null; REV.err = ''; REV.msg = ''; REV._started = false; } activeTab = tab; renderAll(); }
+
+// ── REVIEWS: reopen + import old ──────────────────────────────────
+let REV = {rows:null, err:'', msg:''};
+function adminCall(params, cb) {
+  const name = '_adm' + Date.now() + Math.floor(Math.random()*1000);
+  let done = false;
+  const fin = r => { if (done) return; done = true; delete window[name]; cb(r); };
+  window[name] = fin;
+  const q = Object.keys(params).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(params[k])).join('&');
+  const sc = document.createElement('script');
+  sc.src = APPS_URL + '?' + q + '&client=' + sys + '&key=' + encodeURIComponent(ADMIN_PASSWORD) + '&callback=' + name + '&t=' + Date.now();
+  sc.onerror = () => fin(null);
+  document.head.appendChild(sc);
+  setTimeout(() => fin(null), 60000);
+}
+function loadReviews() {
+  REV.rows = null; REV.err = '';
+  renderReviews();
+  adminCall({action:'adminReviews'}, r => {
+    if (r && r.ok) REV.rows = r.rows;
+    else REV.err = (r && r.error === 'auth')
+      ? 'The server did not accept the admin password. In the Apps Script project open Project Settings, scroll to Script properties, add a property named ADMIN_PWD with the same value as this admin password, then press Reload.'
+      : 'Could not reach the server. Check your connection and press Reload.';
+    renderReviews();
+  });
+}
+function reopenReview(row) {
+  const rv = (REV.rows || []).find(x => x.row === row) || {}; const name = rv.name, q = rv.q, year = rv.year;
+  if (!confirm('Reopen the ' + q + ' ' + year + ' review of ' + name + '?\n\nIt will show in the reviewer\'s list again so it can be redone. The old review stays in the history.')) return;
+  adminCall({action:'reopen', row:row}, r => {
+    REV.msg = (r && r.ok) ? 'Reopened: ' + name + ' (' + q + ' ' + year + ')' : 'Could not reopen. ' + ((r && r.error) || 'No response.');
+    loadReviews();
+  });
+}
+function importOld(dry) {
+  REV.msg = dry ? 'Checking the old sheet...' : 'Importing... this can take up to a minute.'; renderReviews();
+  adminCall({action:'importOld', dry: dry ? 1 : 0}, r => {
+    if (!r || !r.ok) REV.msg = 'Import failed. ' + ((r && r.error) || 'No response (try once more).');
+    else if (r.dry) REV.msg = 'Check done: ' + r.found + ' reviews found in the old sheet, ' + r.toImport + ' not yet imported, ' + r.skippedExisting + ' already imported.';
+    else REV.msg = 'Imported ' + (r.imported || 0) + ' reviews from the old sheet (found ' + r.found + ').';
+    if (!dry) loadReviews(); else renderReviews();
+  });
+}
+function renderReviews() {
+  const el = document.getElementById('tab-content');
+  const label = sys === 'raigad' ? 'Raigad Ropeways' : 'MRIPL Head Office';
+  let h = '<div class="card"><div style="padding:16px"><div style="font-weight:700;color:#1F4E79;margin-bottom:6px">Import earlier reviews (' + label + ')</div>' +
+    '<div style="font-size:12px;color:#666;margin-bottom:10px">Copies the reviews submitted in the old system into this one so reviewers can see them in My past reviews. The old sheet is only read, never changed. Safe to run more than once.</div>' +
+    '<button class="btn btn-sm" onclick="importOld(true)">1. Check first</button> ' +
+    '<button class="btn btn-primary btn-sm" onclick="importOld(false)">2. Import</button></div></div>';
+  if (REV.msg) h += '<div class="card"><div style="padding:12px 16px;font-size:13px;color:#1F4E79">' + REV.msg + '</div></div>';
+  h += '<div class="search-row"><input class="search-input" id="rev-search" placeholder="Search employee, reviewer, quarter..." oninput="filterRev(this.value)">' +
+       '<button class="btn" onclick="loadReviews()">Reload</button></div>';
+  if (REV.err) h += '<div class="card"><div style="padding:16px;color:#C00000;font-size:13px">' + REV.err + '</div></div>';
+  else if (!REV.rows) h += '<div class="card"><div style="padding:16px;font-size:13px;color:#888">Loading reviews...</div></div>';
+  else h += '<div class="card"><table><thead><tr><th>Employee</th><th>Reviewer</th><th>Quarter</th><th>Score</th><th>Status</th><th>Action</th></tr></thead><tbody id="rev-tbody">' + revRows(REV.rows) + '</tbody></table></div>';
+  el.innerHTML = h;
+  if (REV.rows === null && !REV.err && !REV._started) { REV._started = true; loadReviews(); }
+}
+function revRows(rows) {
+  const ex = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/'/g,'&#39;');
+  if (!rows.length) return '<tr><td colspan="6" style="color:#888;padding:14px">No reviews recorded yet.</td></tr>';
+  return rows.slice().reverse().map(r =>
+    '<tr><td>' + ex(r.name) + ' (' + ex(r.code) + ')</td><td>' + ex(r.sup) + '</td><td>' + ex(r.q) + ' ' + ex(r.year) + '</td><td>' + r.total + '/' + r.max + ' (' + r.pct + '%)</td>' +
+    '<td>' + ex(r.status) + (r.source === 'import' ? ' (earlier system)' : '') + '</td><td>' +
+    (r.status === 'Submitted' ? '<button class="btn btn-sm" onclick="reopenReview(' + r.row + ')">Reopen</button>' : '') + '</td></tr>').join('');
+}
+function filterRev(q) {
+  const v = q.toLowerCase();
+  document.getElementById('rev-tbody').innerHTML = revRows((REV.rows || []).filter(r => (r.name + r.sup + r.q + r.year + r.code + r.status).toLowerCase().includes(v)));
+}
 
 // ── EMPLOYEES ─────────────────────────────────────────────────────
 function renderEmployees() {
