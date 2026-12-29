@@ -179,6 +179,15 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;min-height:100vh
   <div class="card">
     <div class="card-header"><h2>Select Employee</h2><p id="emp-sub"></p></div>
     <div class="card-body">
+      <div id="mine-banner" class="err-box" style="display:none;margin-bottom:10px"></div>
+      <div class="three-col" style="margin-bottom:10px;align-items:end">
+        <div class="field" style="margin:0"><label>Quarter</label><select id="sel-q" onchange="periodChanged()">
+          <option value="Q1">Q1 &mdash; April</option><option value="Q2">Q2 &mdash; July</option>
+          <option value="Q3">Q3 &mdash; October</option><option value="Q4">Q4 &mdash; January</option></select></div>
+        <div class="field" style="margin:0"><label>Year</label><select id="sel-y" onchange="periodChanged()"></select></div>
+        <button class="btn" onclick="openHistory()" style="background:#EBF4FB;color:#1F4E79;border-color:#2E75B6">&#128214; My past reviews</button>
+      </div>
+      <div id="period-note" style="font-size:12px;color:#555;margin-bottom:8px"></div>
       <input class="emp-search" type="text" id="emp-search" placeholder="Search by name or role..." oninput="filterEmps(this.value)">
       <div class="emp-list" id="emp-list"></div>
       <div class="nav-row">
@@ -225,6 +234,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;min-height:100vh
       </div>
       <div class="field"><label>Reviewed by</label><input type="text" id="ff-reviewer" readonly></div>
       <div class="err-banner" id="step1-err">Please select a quarter before continuing.</div>
+      <div id="draft-note" style="display:none;background:#FFF8E1;border:1px solid #E0B040;border-radius:8px;padding:8px 12px;font-size:12px;color:#7F6000;margin-bottom:12px"></div>
       <div class="nav-row">
         <button class="btn" onclick="showScreen('screen-employees')">&larr; Change employee</button>
         <button class="btn btn-primary" onclick="goStep(2)">Next: Score Criteria &rarr;</button>
@@ -240,6 +250,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;min-height:100vh
       <div id="criteria-list"></div>
       <div class="nav-row">
         <button class="btn" onclick="goStep(1)">&larr; Back</button>
+        <button class="btn" onclick="saveDraft(true)" style="background:#FFF8E1;border-color:#E0B040;color:#7F6000">&#128190; Save draft</button>
         <button class="btn btn-primary" onclick="tryStep3()">Review &amp; Submit &rarr;</button>
       </div>
     </div>
@@ -248,6 +259,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;min-height:100vh
       <div id="summary-content"></div>
       <div class="nav-row">
         <button class="btn" onclick="goStep(2)">&larr; Edit scores</button>
+        <button class="btn" onclick="saveDraft(true)" style="background:#FFF8E1;border-color:#E0B040;color:#7F6000">&#128190; Save draft</button>
         <button class="btn btn-success" onclick="submitReview()">Submit Review &#10003;</button>
       </div>
     </div>
@@ -288,6 +300,25 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;min-height:100vh
   </div>
 </div>
 
+<div class="screen" id="screen-history">
+  <div class="card">
+    <div class="card-header"><h2>My past reviews</h2><p id="hist-sub"></p></div>
+    <div class="card-body">
+      <div class="two-col" style="margin-bottom:10px">
+        <button class="btn btn-primary" id="hist-tab-a" onclick="histTab('a')">Assessments</button>
+        <button class="btn" id="hist-tab-o" onclick="histTab('o')">Observation log</button>
+      </div>
+      <div class="three-col" style="margin-bottom:12px">
+        <div class="field" style="margin:0"><label>Quarter</label><select id="hf-q" onchange="renderHistory()"></select></div>
+        <div class="field" style="margin:0"><label>Year</label><select id="hf-y" onchange="renderHistory()"></select></div>
+        <div class="field" style="margin:0"><label>Employee</label><select id="hf-e" onchange="renderHistory()"></select></div>
+      </div>
+      <div id="hist-list"></div>
+      <div class="nav-row"><button class="btn" onclick="showScreen('screen-employees')">&larr; Back</button><div></div></div>
+    </div>
+  </div>
+</div>
+
 <div class="screen" id="screen-done">
   <div class="card">
     <div class="card-body done-state">
@@ -316,6 +347,12 @@ let selectedEmp = null;
 let scores      = {};
 let notes       = {};
 let currentPayload = null;
+let currentPwd  = null;   // kept in memory only, used to ask the server for this reviewer's own data
+let ME = {reviews:[], drafts:[], observations:[], loaded:false};
+let SEL_Q = 'Q1', SEL_Y = String(new Date().getFullYear());
+const Q_LABELS = {Q1:'Q1 \u2014 April', Q2:'Q2 \u2014 July', Q3:'Q3 \u2014 October', Q4:'Q4 \u2014 January'};
+function esc(t){return String(t===undefined||t===null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function currentQuarter(){const m=new Date().getMonth()+1;return m>=4&&m<=6?'Q1':m>=7&&m<=9?'Q2':m>=10?'Q3':'Q4';}
 
 const SITE_LABELS = {
   raigad: "Raigad Ropeways",
@@ -439,40 +476,101 @@ function doLogin() {
   document.getElementById('sup-badge').textContent = currentSup;
   document.getElementById('sup-badge').style.display = '';
   document.getElementById('logout-btn').style.display = '';
-  buildEmpList();
+  currentPwd = pwd;
+  ME = {reviews:[], drafts:[], observations:[], loaded:false};
+  initPeriod();
+  document.getElementById('emp-list').innerHTML = '<div class="spinner-wrap"><div class="spinner"></div><p>Loading your reviews...</p></div>';
+  document.getElementById('emp-sub').textContent = '';
   showScreen('screen-employees');
+  loadMine(function(){ buildEmpList(); });
+}
+
+function initPeriod() {
+  const y = new Date().getFullYear();
+  SEL_Q = currentQuarter(); SEL_Y = String(y);
+  document.getElementById('sel-q').value = SEL_Q;
+  document.getElementById('sel-y').innerHTML = [y, y-1, y-2].map(v => '<option value="'+v+'">'+v+'</option>').join('');
+  document.getElementById('sel-y').value = SEL_Y;
+}
+
+function loadMine(cb) {
+  let done = false;
+  const finish = (r) => {
+    if (done) return; done = true;
+    const banner = document.getElementById('mine-banner');
+    if (r && r.ok) {
+      ME = {reviews:r.reviews||[], drafts:r.drafts||[], observations:r.observations||[], loaded:true};
+      banner.style.display = 'none';
+    } else {
+      ME.loaded = false;
+      banner.textContent = 'Could not load your earlier reviews right now, so completed employees are not hidden and drafts are not restored. Check your connection and press Change, then log in again.';
+      banner.style.display = 'block';
+    }
+    if (cb) cb();
+  };
+  window._mineCb = finish;
+  const sc = document.createElement('script');
+  sc.src = APPS_URL + '?action=mine&client=' + encodeURIComponent(currentSite) + '&supervisor=' + encodeURIComponent(currentSup) +
+           '&pwd=' + encodeURIComponent(currentPwd) + '&callback=_mineCb&t=' + Date.now();
+  sc.onerror = () => finish(null);
+  document.head.appendChild(sc);
+  setTimeout(() => finish(null), 15000);
+}
+
+function periodChanged() {
+  SEL_Q = document.getElementById('sel-q').value;
+  SEL_Y = document.getElementById('sel-y').value;
+  selectedEmp = null;
+  document.getElementById('start-btn').disabled = true;
+  buildEmpList();
+}
+
+function isCompleted(code) {
+  return (ME.reviews||[]).some(r => String(r.code)===String(code) && r.q===SEL_Q && String(r.year)===String(SEL_Y) && r.status==='Submitted');
+}
+function findDraft(code) {
+  return (ME.drafts||[]).find(d => String(d.code)===String(code) && d.q===SEL_Q && String(d.year)===String(SEL_Y));
 }
 
 function logout() {
-  currentSup = null; selectedEmp = null; scores = {}; notes = {};
+  currentSup = null; currentPwd = null; selectedEmp = null; scores = {}; notes = {};
+  ME = {reviews:[], drafts:[], observations:[], loaded:false};
   document.getElementById('sup-badge').style.display = 'none';
   document.getElementById('logout-btn').style.display = 'none';
   showScreen('screen-site');
 }
 
 // ── EMPLOYEES ─────────────────────────────────────────────────────
-function buildEmpList() {
+function teamEmps() {
   const team = (CONFIG.supervisors[currentSup] || {}).team || [];
-  const emps = (CONFIG.employees || []).filter(e => team.includes(e.code));
+  return (CONFIG.employees || []).filter(e => team.includes(e.code));
+}
+function pendingEmps() { return teamEmps().filter(e => !isCompleted(e.code)); }
+
+function buildEmpList() {
+  const all  = teamEmps();
+  const emps = pendingEmps();
+  const done = all.length - emps.length;
   document.getElementById('emp-sub').textContent =
-    emps.length + ' team members — ' + (CONFIG.supervisors[currentSup].title||'');
+    all.length + ' team members — ' + (CONFIG.supervisors[currentSup].title||'');
+  document.getElementById('period-note').innerHTML =
+    '<b>' + Q_LABELS[SEL_Q] + ' ' + SEL_Y + ':</b> ' + done + ' of ' + all.length + ' completed &middot; ' + emps.length + ' still to review' +
+    (all.length && !emps.length ? ' &mdash; <b style="color:#375623">all done &#10003;</b>' : '');
   renderEmpList(emps);
 }
 
 function renderEmpList(emps) {
   document.getElementById('emp-list').innerHTML = emps.map(e =>
     '<div class="emp-item" id="ei-' + e.code + '" onclick="selectEmp(' + e.code + ')">' +
-    '<div><div class="emp-name">' + e.name + '</div>' +
-    '<div class="emp-meta">' + e.role + ' &middot; ' + (e.station||e.group||'') + '</div></div>' +
+    '<div><div class="emp-name">' + esc(e.name) + (findDraft(e.code) ? ' <span style="font-size:10px;background:#FFF2CC;color:#7F6000;border-radius:10px;padding:2px 8px;margin-left:6px">Draft saved</span>' : '') + '</div>' +
+    '<div class="emp-meta">' + esc(e.role) + ' &middot; ' + esc(e.station||e.group||'') + '</div></div>' +
     '<span class="emp-code">' + e.code + '</span></div>'
   ).join('');
 }
 
 function filterEmps(q) {
   const v    = q.toLowerCase();
-  const team = (CONFIG.supervisors[currentSup] || {}).team || [];
-  const res  = (CONFIG.employees || []).filter(e =>
-    team.includes(e.code) &&
+  const res  = pendingEmps().filter(e =>
     (e.name.toLowerCase().includes(v) || e.role.toLowerCase().includes(v))
   );
   renderEmpList(res);
@@ -481,7 +579,6 @@ function filterEmps(q) {
     document.getElementById('start-btn').disabled = true;
   }
 }
-
 function selectEmp(code) {
   document.querySelectorAll('.emp-item').forEach(el => el.classList.remove('selected'));
   const el = document.getElementById('ei-' + code);
@@ -499,7 +596,16 @@ function goToForm() {
   document.getElementById('ff-dept').value     = selectedEmp.group || '';
   document.getElementById('ff-site').value     = SITE_LABELS[currentSite];
   document.getElementById('ff-reviewer').value = currentSup;
-  document.getElementById('ff-quarter').value  = '';
+  document.getElementById('ff-quarter').value  = SEL_Q;
+  document.getElementById('ff-quarter').disabled = true;
+  document.getElementById('ff-year').value     = SEL_Y;
+  document.getElementById('ff-year').readOnly  = true;
+  const dr = findDraft(selectedEmp.code), dn = document.getElementById('draft-note');
+  if (dr) {
+    scores = Object.assign({}, dr.scores || {}); notes = Object.assign({}, dr.notes || {});
+    dn.textContent = 'Your saved draft was restored (last saved ' + (dr.updated ? new Date(dr.updated).toLocaleString() : 'earlier') + '). Continue where you left off.';
+    dn.style.display = 'block';
+  } else { dn.style.display = 'none'; }
   document.getElementById('form-title').textContent = 'Performance Review — ' + selectedEmp.name;
   document.getElementById('form-sub').textContent   = selectedEmp.role + ' · ' + (selectedEmp.group||'');
   goStep(1);
@@ -507,7 +613,35 @@ function goToForm() {
 }
 
 // ── FORM STEPS ────────────────────────────────────────────────────
+function collectNotes() {
+  if (!selectedEmp) return;
+  getCriteria().forEach((name, i) => {
+    const el = document.getElementById('note-' + i);
+    if (el) notes[name] = el.value;
+  });
+}
+
+let _lastDraft = '';
+function saveDraft(manual) {
+  if (!selectedEmp || !currentSup) return;
+  if (document.getElementById('step-2').style.display !== 'none') collectNotes();
+  const hasData = Object.keys(scores).length || Object.keys(notes).some(k => (notes[k]||'').trim());
+  if (!hasData) { if (manual) showToast('Nothing to save yet.'); return; }
+  const body = {action:'saveDraft', client:currentSite, supervisor:currentSup, pwd:currentPwd, empCode:selectedEmp.code,
+                empName:selectedEmp.name, quarter:SEL_Q, year:SEL_Y, scores:scores, notes:notes};
+  const sig = JSON.stringify([selectedEmp.code, SEL_Q, SEL_Y, scores, notes]);
+  if (!manual && sig === _lastDraft) return;
+  _lastDraft = sig;
+  const d = {code:String(selectedEmp.code), q:SEL_Q, year:SEL_Y, updated:new Date().toISOString(),
+             scores:JSON.parse(JSON.stringify(scores)), notes:JSON.parse(JSON.stringify(notes))};
+  ME.drafts = (ME.drafts||[]).filter(x => !(String(x.code)===d.code && x.q===d.q && String(x.year)===d.year)).concat([d]);
+  fetch(APPS_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(body)})
+    .then(() => { if (manual) showToast('Draft saved. You can come back and finish it later.'); })
+    .catch(() => { if (manual) showToast('Could not save the draft. Check your connection and try again.'); });
+}
+
 function goStep(n) {
+  if (document.getElementById('step-2').style.display !== 'none' && n !== 2) { collectNotes(); saveDraft(false); }
   if (n === 2) {
     if (!document.getElementById('ff-quarter').value) {
       document.getElementById('step1-err').style.display = 'block'; return;
@@ -577,11 +711,11 @@ function buildCriteria() {
              '<span class="snum">' + s + '</span><span class="slbl">' + lbl + '</span></div>';
     }).join('');
     return '<div class="crit-card' + (scores[name] !== undefined ? ' scored' : '') + '" id="cc-' + i + '">' +
-           '<div class="crit-name">' + name + '</div>' +
+           '<div class="crit-name">' + esc(name) + '</div>' +
            '<div class="score-row">' + btns + '</div>' +
            '<div class="note-label">Observation Note<span class="req">*</span></div>' +
            '<textarea class="note-area" id="note-' + i + '" placeholder="Write a specific observation...">' +
-           (notes[name] || '') + '</textarea>' +
+           esc(notes[name] || '') + '</textarea>' +
            '<div class="note-err" id="ne-' + i + '">Please add an observation note.</div></div>';
   }).join('');
   updateProgress(total);
@@ -712,6 +846,11 @@ function sendData(payload) {
 function showDone(payload) {
   if (showDone._done) return;
   showDone._done = true;
+  ME.reviews = (ME.reviews||[]).map(r => (String(r.code)===String(payload.empCode) && r.q===payload.quarter && String(r.year)===String(payload.year) && r.status==='Submitted') ? Object.assign({}, r, {status:'Superseded'}) : r);
+  ME.reviews.push({ts:payload.timestamp, code:String(payload.empCode), name:payload.empName, role:payload.role, q:payload.quarter,
+                   year:String(payload.year), total:payload.totalScore, max:payload.maxScore, pct:payload.percentScore,
+                   status:'Submitted', source:'v3', crit:payload.criteria});
+  ME.drafts = (ME.drafts||[]).filter(d => !(String(d.code)===String(payload.empCode) && d.q===payload.quarter && String(d.year)===String(payload.year)));
   setTimeout(() => { showDone._done = false; }, 1000);
   document.getElementById('step-submitting').style.display = 'none';
   document.getElementById('done-detail').innerHTML =
@@ -789,11 +928,64 @@ function saveObs(){
   fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)})
    .then(()=>{
      obsSession.unshift(payload);renderObsRecent();
+     (ME.observations=ME.observations||[]).push({month:payload.month,date:payload.date,name:payload.employeeName,code:String(payload.empCode),role:payload.role,type:payload.type,what:payload.what,action:payload.actionTaken,at:payload.submittedAt});
      document.getElementById('obs-what').value='';document.getElementById('obs-action').value='';document.getElementById('obs-type').value='';
      showToast('Observation saved for '+e.name);
    })
    .catch(()=>showToast('Could not save. Check connection and retry.'))
    .finally(()=>{btn.disabled=false;btn.textContent='Save Observation';});
+}
+
+// ── MY PAST REVIEWS ──
+let histMode = 'a';
+function openHistory() {
+  document.getElementById('hist-sub').textContent = currentSup + ' \u2014 only your own entries are shown';
+  const ys = {}; (ME.reviews||[]).forEach(r => ys[r.year] = 1); (ME.observations||[]).forEach(o => { if (o.date) ys[o.date.slice(0,4)] = 1; });
+  const yl = Object.keys(ys).sort().reverse();
+  document.getElementById('hf-y').innerHTML = '<option value="">All years</option>' + yl.map(y => '<option>'+esc(y)+'</option>').join('');
+  document.getElementById('hf-q').innerHTML = '<option value="">All quarters</option>' + Object.keys(Q_LABELS).map(q => '<option value="'+q+'">'+Q_LABELS[q]+'</option>').join('');
+  document.getElementById('hf-e').innerHTML = '<option value="">All employees</option>' + teamEmps().map(e => '<option value="'+e.code+'">'+esc(e.name)+'</option>').join('');
+  histTab('a');
+  showScreen('screen-history');
+}
+function histTab(m) {
+  histMode = m;
+  document.getElementById('hist-tab-a').className = 'btn' + (m==='a' ? ' btn-primary' : '');
+  document.getElementById('hist-tab-o').className = 'btn' + (m==='o' ? ' btn-primary' : '');
+  document.getElementById('hf-q').parentNode.style.display = m==='a' ? '' : 'none';
+  renderHistory();
+}
+function scoreChip(s) {
+  const c = {1:['#FCE4D6','#C00000'],2:['#FEF0E0','#B8560A'],3:['#FFF2CC','#7F6000'],4:['#E2EFDA','#375623'],5:['#DEEAF1','#1F4E79']}[s] || ['#f5f5f5','#888'];
+  return '<span class="score-dot" style="background:'+c[0]+';color:'+c[1]+'">'+(s||'\u2014')+'</span>';
+}
+function renderHistory() {
+  const q = document.getElementById('hf-q').value, y = document.getElementById('hf-y').value, e = document.getElementById('hf-e').value;
+  const el = document.getElementById('hist-list');
+  if (histMode === 'a') {
+    const rows = (ME.reviews||[]).filter(r => (!q||r.q===q) && (!y||String(r.year)===y) && (!e||String(r.code)===e))
+      .sort((a,b) => (b.year+b.q) < (a.year+a.q) ? -1 : (b.year+b.q) > (a.year+a.q) ? 1 : (b.ts<a.ts?-1:1));
+    el.innerHTML = rows.length ? rows.map((r,i) => {
+      const tag = r.status==='Submitted' ? '' : ' <span style="font-size:10px;background:#eee;color:#666;border-radius:10px;padding:2px 8px">'+(r.status==='Reopened'?'Reopened by admin':'Replaced by a later review')+'</span>';
+      const imp = r.source==='import' ? ' <span style="font-size:10px;background:#EBF4FB;color:#1F4E79;border-radius:10px;padding:2px 8px">Earlier system</span>' : '';
+      const crit = (r.crit||[]).map(c => '<div class="crit-row"><div style="flex:1"><div class="crit-row-name">'+esc(c.name)+'</div>'+
+        (c.note?'<div class="crit-row-note">&ldquo;'+esc(c.note)+'&rdquo;</div>':'')+'</div>'+scoreChip(c.score)+'</div>').join('');
+      return '<div class="summary-box" style="margin-bottom:10px"><div style="cursor:pointer" onclick="var d=document.getElementById(\'hd-'+i+'\');d.style.display=d.style.display===\'none\'?\'block\':\'none\'">'+
+        '<div class="summary-emp">'+esc(r.name)+tag+imp+'</div><div class="summary-meta">'+esc(r.role)+' &middot; '+Q_LABELS[r.q]+' '+esc(r.year)+
+        ' &middot; <strong>'+r.total+' / '+r.max+' ('+r.pct+'%)</strong> &middot; <span style="color:#2E75B6">tap for details</span></div></div>'+
+        '<div id="hd-'+i+'" style="display:none;margin-top:10px">'+crit+'</div></div>';
+    }).join('') : '<p style="color:#888;font-size:13px">No reviews found for this filter.</p>';
+  } else {
+    const rows = (ME.observations||[]).filter(o => (!y||(o.date||'').slice(0,4)===y) && (!e||String(o.code)===e))
+      .sort((a,b) => (b.date||'') < (a.date||'') ? -1 : 1);
+    let last = '';
+    el.innerHTML = rows.length ? rows.map(o => {
+      const m = (o.date||o.month||'').slice(0,7); let h = '';
+      if (m !== last) { last = m; h = '<div style="font-size:12px;font-weight:700;color:#1F4E79;margin:14px 0 6px">'+esc(m)+'</div>'; }
+      return h + '<div style="border:1px solid #e8edf2;border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px"><b>'+esc(o.name)+'</b> &middot; '+esc(o.type)+' &middot; '+esc(o.date)+
+        '<br><span style="color:#444">'+esc(o.what)+'</span>'+(o.action?'<br><span style="color:#888">Action: '+esc(o.action)+'</span>':'')+'</div>';
+    }).join('') : '<p style="color:#888;font-size:13px">No observation entries found for this filter.</p>';
+  }
 }
 
 // ── DUPLICATE CHECK (JSONP) ──
