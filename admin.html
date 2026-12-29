@@ -347,6 +347,18 @@ function reopenReview(row) {
     loadReviews();
   });
 }
+function deleteReview(row) {
+  const rv = (REV.rows || []).find(x => x.row === row);
+  if (!rv) return;
+  const what = rv.name + ' (' + rv.q + ' ' + rv.year + ', reviewed by ' + rv.sup + ')';
+  if (!confirm('PERMANENTLY DELETE this review?\n\n' + what + '\n\nIt is removed from the system and from the Google Sheet. This cannot be undone.')) return;
+  if (!confirm('Last check: delete the review of ' + rv.name + ' for ' + rv.q + ' ' + rv.year + '?')) return;
+  adminCall({action:'deleteReview', row:row, ts:rv.ts, code:rv.code}, r => {
+    REV.msg = (r && r.ok) ? 'Deleted: ' + what + (r.sheetRowRemoved ? '' : ' (no matching row was found in the review sheet, so only the app record was removed)')
+                          : 'Could not delete. ' + ((r && r.error) || 'No response.');
+    loadReviews();
+  });
+}
 function importOld(dry) {
   REV.msg = dry ? 'Checking the old sheet...' : 'Importing... this can take up to a minute.'; renderReviews();
   adminCall({action:'importOld', dry: dry ? 1 : 0}, r => {
@@ -378,7 +390,7 @@ function revRows(rows) {
   return rows.slice().reverse().map(r =>
     '<tr><td>' + ex(r.name) + ' (' + ex(r.code) + ')</td><td>' + ex(r.sup) + '</td><td>' + ex(r.q) + ' ' + ex(r.year) + '</td><td>' + r.total + '/' + r.max + ' (' + r.pct + '%)</td>' +
     '<td>' + ex(r.status) + (r.source === 'import' ? ' (earlier system)' : '') + '</td><td>' +
-    (r.status === 'Submitted' ? '<button class="btn btn-sm" onclick="reopenReview(' + r.row + ')">Reopen</button>' : '') + '</td></tr>').join('');
+    (r.status === 'Submitted' ? '<button class="btn btn-sm" onclick="reopenReview(' + r.row + ')">Reopen</button> ' : '') + '<button class="btn btn-danger btn-sm" onclick="deleteReview(' + r.row + ')">Delete</button></td></tr>').join('');
 }
 function filterRev(q) {
   const v = q.toLowerCase();
